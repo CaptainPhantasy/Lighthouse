@@ -31,12 +31,16 @@ const memoryStore = (): Storage => {
         delete storage[k];
       });
     },
-    getItem: (key: string) => (key in storage ? storage[key] : null),
+    getItem: (key: string) =>
+      METHOD_NAMES.includes(key) || !Object.prototype.hasOwnProperty.call(storage, key) ? null : storage[key],
     key: (index: number) => dataKeys()[index] ?? null,
     removeItem: (key: string) => {
       delete storage[key];
     },
     setItem: (key: string, value: string) => {
+      // A data key may not shadow the shim's own methods (real Storage keeps
+      // them on the prototype); such writes are ignored like the length key.
+      if (METHOD_NAMES.includes(key)) return;
       storage[key] = String(value);
     },
   };
